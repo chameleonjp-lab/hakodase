@@ -146,18 +146,20 @@ export function generateBoard(options = {}) {
     if (cfg.legacyDistance && lb < LEGACY_DISTANCE_THRESHOLD) continue;
     if (!quickSolvable(board)) continue; // 念のための十分条件チェック
 
+    let optimalResult, optimalValue;
     return {
       board,
       seed: baseSeed,
       difficulty,
       shortestDistanceCells: lb,
-      optimalSwipes: solveOptimalSwipes(board, { maxNodes: 20000 }).optimalSwipes,
-      exact: true,
+      optimalSwipes: (optimalValue = (optimalResult = solveOptimalSwipes(board, { maxNodes: 20000 })).optimalSwipes),
+      exact: optimalResult.solved === true && Number.isSafeInteger(optimalValue) && optimalValue >= 0,
       fromFallback: false,
     };
   }
 
   const board = getFallbackBoard(difficulty);
   const moves = manhattanLowerBound(board, board.blocks.map((b) => ({ x: b.x, y: b.y })));
-  return { board, seed: baseSeed, difficulty, shortestDistanceCells: moves, optimalSwipes: solveOptimalSwipes(board, { maxNodes: 20000 }).optimalSwipes, exact: true, fromFallback: true };
+  let optimalResult, optimalValue;
+  return { board, seed: baseSeed, difficulty, shortestDistanceCells: moves, optimalSwipes: (optimalValue = (optimalResult = solveOptimalSwipes(board, { maxNodes: 20000 })).optimalSwipes), exact: optimalResult.solved === true && Number.isSafeInteger(optimalValue) && optimalValue >= 0, fromFallback: true };
 }
